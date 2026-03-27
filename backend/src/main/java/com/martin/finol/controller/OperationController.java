@@ -47,6 +47,15 @@ public class OperationController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PostMapping("/{id}/calculate")
+    public ResponseEntity<Operation> calculate(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(operationService.calculate(id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         return operationService.findById(id)

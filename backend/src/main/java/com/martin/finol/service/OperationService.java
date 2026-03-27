@@ -5,6 +5,7 @@ import com.martin.finol.repository.OperationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +14,7 @@ import java.util.Optional;
 public class OperationService {
 
     private final OperationRepository operationRepository;
+    private final CobolService cobolService;
 
     public List<Operation> findAll() {
         return operationRepository.findAll();
@@ -36,5 +38,23 @@ public class OperationService {
 
     public void delete(Long id) {
         operationRepository.deleteById(id);
+    }
+
+    public Operation calculate(Long id) {
+        Operation operation = operationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Operation not found: " + id));
+        try {
+            BigDecimal result = cobolService.calculer(
+                    operation.getOperationType(),
+                    operation.getAmount(),
+                    operation.getRate(),
+                    operation.getDurationMonths()
+            );
+            operation.setResult(result);
+            operation.setStatus("CALCULATED");
+        } catch (Exception e) {
+            operation.setStatus("ERROR");
+        }
+        return operationRepository.save(operation);
     }
 }

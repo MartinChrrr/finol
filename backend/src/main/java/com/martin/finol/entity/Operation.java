@@ -1,5 +1,6 @@
 package com.martin.finol.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,6 +23,7 @@ public class Operation {
     @JoinColumn(name = "client_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
+    @JsonIgnoreProperties({"hibernateLazyInitializer"})
     private Client client;
 
     @Column(name = "operation_type", nullable = false, length = 20)

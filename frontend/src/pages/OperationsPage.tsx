@@ -25,12 +25,12 @@ export default function OperationsPage() {
 
   return (
     <div>
-      <h2 className="text-xl font-bold mb-4">Operations</h2>
+      <h2 className="text-xl font-bold mb-4">Opérations</h2>
 
       <OperationForm clients={clients} onCreated={fetchData} />
 
       {loading ? (
-        <p className="text-gray-500">Loading...</p>
+        <p className="text-gray-500">Chargement...</p>
       ) : (
         <OperationTable operations={operations} onRefresh={fetchData} />
       )}

@@ -128,11 +128,6 @@
 					</excludes>
 				</configuration>
 			</plugin>
-			<plugin>
-				<groupId>me.alexpanov</groupId>
-				<artifactId>dotenv-maven-plugin</artifactId>
-				<version>1.0.0</version>
-			</plugin>
 		</plugins>
 	</build>
 

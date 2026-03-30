@@ -1,9 +1,11 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import * as authApi from '../api/auth';
+import api from '../api/client';
 
 interface AuthContextType {
   accessToken: string | null;
   isAuthenticated: boolean;
+  loading: boolean;
   login: (username: string, password: string) => Promise<void>;
   register: (username: string, password: string) => Promise<void>;
   logout: () => void;
@@ -15,6 +17,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(
     () => localStorage.getItem('accessToken')
   );
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    api.get('/api/clients')
+      .then(() => setLoading(false))
+      .catch(() => {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        setAccessToken(null);
+        setLoading(false);
+      });
+  }, []);
 
   const saveTokens = (access: string, refresh: string) => {
     localStorage.setItem('accessToken', access);
@@ -39,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ accessToken, isAuthenticated: !!accessToken, login, register, logout }}>
+    <AuthContext.Provider value={{ accessToken, isAuthenticated: !!accessToken, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

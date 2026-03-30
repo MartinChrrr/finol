@@ -42,3 +42,6 @@ target/
 
 node_modules/
 .docs/
+
+# COBOL compiled binary
+cobol/calcul-financier

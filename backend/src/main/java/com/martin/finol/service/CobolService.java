@@ -1,58 +1,60 @@
 package com.martin.finol.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.*;
 import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class CobolService {
 
-    private static final MathContext MC = MathContext.DECIMAL64;
+    @Value("${cobol.binary.path}")
+    private String cobolBinaryPath;
 
-    /**
-     * Stub Java — mêmes formules que le futur binaire COBOL.
-     * Remplacer le corps par un appel ProcessBuilder quand le .cob sera prêt.
-     */
     public BigDecimal calculer(String typeCalcul, BigDecimal montant, BigDecimal taux, Integer dureeMois) {
-        return switch (typeCalcul) {
-            case "PRET" -> calculerPret(montant, taux, dureeMois);
-            case "COTIS" -> calculerCotisation(montant, taux, dureeMois);
-            case "INTERET" -> calculerInteret(montant, taux, dureeMois);
-            case "PENALITE" -> calculerPenalite(montant, taux);
-            default -> throw new IllegalArgumentException("Type de calcul inconnu : " + typeCalcul);
-        };
-    }
+        try {
+            ProcessBuilder pb = new ProcessBuilder(cobolBinaryPath);
+            pb.redirectErrorStream(false);
+            Process process = pb.start();
 
-    // Mensualité d'un prêt : M = C * (t / (1 - (1+t)^-n))
-    // t = taux mensuel, n = durée en mois
-    private BigDecimal calculerPret(BigDecimal capital, BigDecimal tauxAnnuel, Integer dureeMois) {
-        BigDecimal tauxMensuel = tauxAnnuel.divide(BigDecimal.valueOf(12), MC);
-        BigDecimal unPlusTaux = BigDecimal.ONE.add(tauxMensuel);
-        BigDecimal puissance = unPlusTaux.pow(dureeMois, MC);
-        BigDecimal numerateur = capital.multiply(tauxMensuel, MC).multiply(puissance, MC);
-        BigDecimal denominateur = puissance.subtract(BigDecimal.ONE);
-        return numerateur.divide(denominateur, 2, RoundingMode.HALF_UP);
-    }
+            try (BufferedWriter writer = new BufferedWriter(
+                    new OutputStreamWriter(process.getOutputStream()))) {
+                writer.write(typeCalcul);
+                writer.newLine();
+                writer.write(montant.toPlainString());
+                writer.newLine();
+                writer.write(taux.toPlainString());
+                writer.newLine();
+                writer.write(String.valueOf(dureeMois != null ? dureeMois : 0));
+                writer.newLine();
+                writer.flush();
+            }
 
-    // Prime d'assurance : montant * taux / 12 * durée
-    private BigDecimal calculerCotisation(BigDecimal montant, BigDecimal taux, Integer dureeMois) {
-        return montant.multiply(taux, MC)
-                .divide(BigDecimal.valueOf(12), MC)
-                .multiply(BigDecimal.valueOf(dureeMois), MC)
-                .setScale(2, RoundingMode.HALF_UP);
-    }
+            String output;
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream()))) {
+                output = reader.readLine();
+            }
 
-    // Intérêts composés : montant * (1 + taux/12)^durée - montant
-    private BigDecimal calculerInteret(BigDecimal montant, BigDecimal taux, Integer dureeMois) {
-        BigDecimal tauxMensuel = taux.divide(BigDecimal.valueOf(12), MC);
-        BigDecimal facteur = BigDecimal.ONE.add(tauxMensuel).pow(dureeMois, MC);
-        return montant.multiply(facteur, MC).subtract(montant).setScale(2, RoundingMode.HALF_UP);
-    }
+            boolean finished = process.waitFor(5, TimeUnit.SECONDS);
+            if (!finished) {
+                process.destroyForcibly();
+                throw new RuntimeException("COBOL process timed out");
+            }
+            if (process.exitValue() != 0) {
+                String stderr = new String(process.getErrorStream().readAllBytes());
+                throw new RuntimeException("COBOL process failed (exit " + process.exitValue() + "): " + stderr);
+            }
 
-    // Pénalité de retard : montant * taux
-    private BigDecimal calculerPenalite(BigDecimal montant, BigDecimal taux) {
-        return montant.multiply(taux, MC).setScale(2, RoundingMode.HALF_UP);
+            if (output != null && output.startsWith("OK ")) {
+                return new BigDecimal(output.substring(3).trim());
+            }
+            throw new RuntimeException("COBOL error: " + output);
+
+        } catch (IOException | InterruptedException e) {
+            throw new RuntimeException("Failed to execute COBOL program", e);
+        }
     }
 }

@@ -21,7 +21,7 @@ export default function ClientsPage() {
   useEffect(() => { fetchClients(); }, []);
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Delete this client?')) return;
+    if (!confirm('Supprimer ce client ?')) return;
     await deleteClient(id);
     fetchClients();
   };
@@ -51,7 +51,7 @@ export default function ClientsPage() {
             onClick={() => setShowForm(true)}
             className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
           >
-            New Client
+            Nouveau client
           </button>
         )}
       </div>
@@ -61,13 +61,13 @@ export default function ClientsPage() {
       )}
 
       {loading ? (
-        <p className="text-gray-500">Loading...</p>
+        <p className="text-gray-500">Chargement...</p>
       ) : (
         <table className="w-full bg-white rounded shadow">
           <thead>
             <tr className="bg-gray-50 text-left text-sm font-semibold text-gray-600">
-              <th className="px-4 py-3">Last Name</th>
-              <th className="px-4 py-3">First Name</th>
+              <th className="px-4 py-3">Nom</th>
+              <th className="px-4 py-3">Prénom</th>
               <th className="px-4 py-3">Email</th>
               <th className="px-4 py-3">Actions</th>
             </tr>
@@ -83,20 +83,20 @@ export default function ClientsPage() {
                     onClick={() => handleEdit(client)}
                     className="bg-gray-200 text-gray-700 px-3 py-1 rounded hover:bg-gray-300 text-sm"
                   >
-                    Edit
+                    Modifier
                   </button>
                   <button
                     onClick={() => handleDelete(client.id)}
                     className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-sm"
                   >
-                    Delete
+                    Supprimer
                   </button>
                 </td>
               </tr>
             ))}
             {clients.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-gray-400">No clients yet</td>
+                <td colSpan={4} className="px-4 py-6 text-center text-gray-400">Aucun client pour le moment</td>
               </tr>
             )}
           </tbody>

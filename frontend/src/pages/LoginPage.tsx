@@ -24,7 +24,7 @@ export default function LoginPage() {
       }
       navigate('/clients');
     } catch {
-      setError(isRegister ? 'Registration failed' : 'Invalid credentials');
+      setError(isRegister ? "Échec de l'inscription" : 'Identifiants invalides');
     } finally {
       setLoading(false);
     }
@@ -37,7 +37,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nom d'utilisateur</label>
             <input
               type="text"
               value={username}
@@ -48,7 +48,7 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
             <input
               type="password"
               value={password}
@@ -65,7 +65,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? '...' : isRegister ? 'Register' : 'Login'}
+            {loading ? '...' : isRegister ? "S'inscrire" : 'Connexion'}
           </button>
         </form>
 
@@ -75,7 +75,7 @@ export default function LoginPage() {
             onClick={() => { setIsRegister(!isRegister); setError(''); }}
             className="text-blue-600 hover:underline"
           >
-            {isRegister ? 'Already have an account? Login' : "No account? Register"}
+            {isRegister ? 'Déjà un compte ? Connexion' : "Pas de compte ? S'inscrire"}
           </button>
         </p>
       </div>

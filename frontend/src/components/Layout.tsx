@@ -19,13 +19,13 @@ export default function Layout() {
         <div className="flex items-center gap-2">
           <span className="font-bold text-lg mr-6">Finol</span>
           <NavLink to="/clients" className={linkClass}>Clients</NavLink>
-          <NavLink to="/operations" className={linkClass}>Operations</NavLink>
+          <NavLink to="/operations" className={linkClass}>Opérations</NavLink>
         </div>
         <button
           onClick={handleLogout}
           className="px-4 py-2 rounded hover:bg-gray-700"
         >
-          Logout
+          Déconnexion
         </button>
       </nav>
       <main className="max-w-6xl mx-auto px-4 py-6">
